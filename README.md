@@ -74,3 +74,12 @@ The `/operations` endpoint accepts the `sort` query parameter:
 The value is normalized before SQL execution. Only `ASC` and `DESC` are ever used
 in `ORDER BY`, so arbitrary SQL from a query string cannot be injected.
 
+## GitHub Pages demo
+
+The repository also contains a static demo in `docs/index.html`. It can be
+published through GitHub Pages and demonstrates the same user flow in a browser:
+registration, operation creation, currency conversion, and variant 9 sorting.
+
+GitHub Pages does not run Python, Flask, or PostgreSQL, so the static demo is not
+a replacement for the backend application. The full project is started locally
+with Flask and PostgreSQL using the instructions above.
