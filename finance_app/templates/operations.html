@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% set title = "Операции" %}
+
+{% block content %}
+<section class="toolbar">
+    <h1>Операции</h1>
+    <form method="get">
+        <label>
+            Валюта
+            <select name="currency">
+                {% for item in ["RUB", "USD", "EUR"] %}
+                    <option value="{{ item }}" {% if currency == item %}selected{% endif %}>{{ item }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Сортировка
+            <select name="sort">
+                <option value="desc" {% if sort == "desc" %}selected{% endif %}>По убыванию</option>
+                <option value="asc" {% if sort == "asc" %}selected{% endif %}>По возрастанию</option>
+            </select>
+        </label>
+        <button type="submit">Показать</button>
+    </form>
+</section>
+
+<section class="panel">
+    {% if rate %}
+        <p class="muted">Курс для отображения: {{ rate }} RUB за 1 {{ currency }}.</p>
+    {% endif %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Дата</th>
+                <th>Тип</th>
+                <th>Сумма, RUB</th>
+                <th>Сумма, {{ currency }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for operation in operations %}
+                <tr>
+                    <td>{{ operation.id }}</td>
+                    <td>{{ operation.date }}</td>
+                    <td>{{ "Доход" if operation.type_operation == "income" else "Расход" }}</td>
+                    <td>{{ operation.sum }}</td>
+                    <td>{{ operation.converted_sum }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5" class="empty">Операции пока не добавлены.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
+

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set title = "Добавить операцию" %}
+
+{% block content %}
+<section class="panel narrow">
+    <h1>Добавить операцию</h1>
+    <form method="post">
+        <label>
+            Тип операции
+            <select name="type_operation" required>
+                <option value="income">Доход</option>
+                <option value="expense">Расход</option>
+            </select>
+        </label>
+        <label>
+            Сумма, RUB
+            <input name="sum" type="number" min="0.01" step="0.01" required>
+        </label>
+        <label>
+            Дата
+            <input name="date" type="date" required>
+        </label>
+        <button type="submit">Сохранить</button>
+    </form>
+</section>
+{% endblock %}
+
