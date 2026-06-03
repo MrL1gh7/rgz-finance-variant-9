@@ -7,3 +7,5 @@ __pycache__/
 report/rendered/
 report/tmp/
 report/~$*
+docker-version.err
+docker-version.out

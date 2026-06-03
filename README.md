@@ -1,85 +1,117 @@
-# Finance Tracker RGZ, variant 9
+# РГЗ: WEB-приложение для учета финансов
 
-WEB application for a calculation and graphic assignment on finance accounting.
-Variant 9 implements sorting of user operations in ascending or descending order
-on the `/operations` page.
+Тема: **«Разработка WEB-приложения для учета финансов»**.  
+Вариант: **9**.  
+Индивидуальная часть: сортировка вывода операций по возрастанию или убыванию.
 
-## Stack
+Проект содержит Flask-приложение, внешний Flask-сервис валют, PostgreSQL-схему,
+Jinja-шаблоны, тесты сервисных функций и готовый отчет:
 
-- Python 3.12+
-- Flask and Jinja templates
-- PostgreSQL
-- `psycopg` for database access
-- Separate Flask rate service for USD/EUR conversion
+`report/RGZ_variant_9_report.docx`
 
-## Quick start
+## Быстрый запуск на Windows
 
-1. Create a virtual environment and install dependencies:
+Нужно установить:
+
+- Python 3.12 или новее;
+- Docker Desktop с включенной виртуализацией.
+
+После скачивания репозитория запустите в PowerShell:
+
+```powershell
+.\run_local.ps1
+```
+
+Скрипт автоматически:
+
+1. создаст `.env` из `.env.example`;
+2. создаст виртуальное окружение `.venv`;
+3. установит зависимости из `requirements.txt`;
+4. поднимет PostgreSQL через Docker Compose;
+5. инициализирует схему БД;
+6. запустит внешний сервис валют;
+7. запустит основное Flask-приложение.
+
+После запуска откройте:
+
+- основное приложение: `http://127.0.0.1:5000`;
+- сервис валют: `http://127.0.0.1:5001/rate?currency=USD`.
+
+Остановить приложение можно, закрыв два открытых окна PowerShell.
+
+Если PostgreSQL уже установлен и настроен вручную, можно запустить без Docker:
+
+```powershell
+.\run_local.ps1 -SkipDocker
+```
+
+В этом случае параметры подключения должны быть указаны в `.env`.
+
+## Запуск через batch-файл
+
+Можно дважды нажать:
+
+```text
+run_local.bat
+```
+
+Он вызывает `run_local.ps1` с разрешенной политикой выполнения скриптов.
+
+## Ручной запуск
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-```
-
-2. Copy environment variables:
-
-```powershell
 Copy-Item .env.example .env
-```
-
-3. Start PostgreSQL:
-
-```powershell
 docker compose up -d db
-```
-
-4. Initialize the database:
-
-```powershell
 python -m finance_app.init_db
 ```
 
-5. Start the currency service in one terminal:
+В первом терминале:
 
 ```powershell
 python -m finance_app.rate_service
 ```
 
-6. Start the main application in another terminal:
+Во втором терминале:
 
 ```powershell
 python -m finance_app.app
 ```
 
-The main app will be available at `http://127.0.0.1:5000`.
-The currency service will be available at `http://127.0.0.1:5001/rate?currency=USD`.
+## Основные маршруты
 
-## Main routes
+- `GET /` - переход на страницу входа или операций.
+- `GET, POST /reg` - регистрация пользователя, поддерживаются HTML-форма и JSON.
+- `GET, POST /login` - авторизация пользователя.
+- `POST /logout` - выход из системы.
+- `GET, POST /add_operation` - добавление доходной или расходной операции.
+- `GET /operations?currency=RUB&sort=desc` - просмотр операций с валютой и сортировкой.
+- `GET /rate?currency=USD` - внешний сервис валют.
 
-- `GET /` redirects to the operations page or login page.
-- `GET, POST /reg` registers a user. JSON and form bodies are supported.
-- `GET, POST /login` authenticates a user.
-- `POST /logout` closes the session.
-- `GET, POST /add_operation` adds an income or expense operation.
-- `GET /operations?currency=RUB&sort=desc` shows operations with conversion and sorting.
+## Реализация варианта 9
 
-## Variant 9 behavior
+Маршрут `/operations` принимает query-параметр `sort`:
 
-The `/operations` endpoint accepts the `sort` query parameter:
+- `sort=desc` - новые операции сверху;
+- `sort=asc` - старые операции сверху.
 
-- `sort=desc` returns the newest operations first.
-- `sort=asc` returns the oldest operations first.
+Сортировка выполняется по `date`, затем по `id`. Значение `sort` нормализуется
+функцией `normalize_sort`, поэтому в SQL попадают только `ASC` или `DESC`.
 
-The value is normalized before SQL execution. Only `ASC` and `DESC` are ever used
-in `ORDER BY`, so arbitrary SQL from a query string cannot be injected.
+## Тесты
 
-## GitHub Pages demo
+После установки зависимостей:
 
-The repository also contains a static demo in `docs/index.html`. It can be
-published through GitHub Pages and demonstrates the same user flow in a browser:
-registration, operation creation, currency conversion, and variant 9 sorting.
+```powershell
+pytest
+```
 
-GitHub Pages does not run Python, Flask, or PostgreSQL, so the static demo is not
-a replacement for the backend application. The full project is started locally
-with Flask and PostgreSQL using the instructions above.
+Тесты находятся в `tests/test_services.py`.
+
+## Статическая демонстрация
+
+В папке `docs/` лежит упрощенная статическая демонстрация для GitHub Pages.
+Она показывает пользовательский сценарий в браузере, но не заменяет полноценный
+локальный запуск Flask + PostgreSQL.
